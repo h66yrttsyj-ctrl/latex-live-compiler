@@ -406,32 +406,21 @@ body.is-resizing iframe, body.is-resizing textarea{ pointer-events:none; }
   position:relative;
 }
 .editor-shell:focus-within{ box-shadow:inset 0 0 0 1px var(--accent-line); }
-.line-gutter{
-  flex:0 0 50px;
-  width:50px;
-  overflow:hidden;
-  border-right:1px solid var(--border);
-  background:var(--bg-editor);
-  position:relative;
-  z-index:4;
+.editor-shell::before{
+  content:"";
+  position:absolute;
+  left:50px;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:var(--border);
+  z-index:3;
+  pointer-events:none;
 }
-#lineNumbers{
-  padding:var(--code-pad-y) 9px var(--code-pad-y) 0;
-  text-align:right;
-  color:var(--faint);
-  font-family:var(--font-mono);
-  font-size:11px;
-  line-height:calc(var(--code-size) * var(--code-leading));
-  font-variant-numeric:tabular-nums;
-  user-select:none;
-  will-change:transform;
-}
-#lineNumbers .ln{ display:block; height:calc(var(--code-size) * var(--code-leading)); opacity:.75; transition:color .1s ease, opacity .1s ease; }
-#lineNumbers .ln.active{ color:var(--accent); opacity:1; font-weight:600; }
 .editor-body{ position:relative; flex:1; min-width:0; overflow:hidden; }
 .current-line{
   position:absolute;
-  left:0; right:0;
+  left:50px; right:0;
   top:var(--code-pad-y);
   height:calc(var(--code-size) * var(--code-leading));
   background:var(--accent-soft);
@@ -444,10 +433,7 @@ body.is-resizing iframe, body.is-resizing textarea{ pointer-events:none; }
 }
 .editor-shell.is-focused .current-line{ opacity:1; }
 .highlight-layer, #source{
-  position:absolute;
-  inset:0;
   margin:0;
-  padding:var(--code-pad-y) var(--code-pad-x);
   border:0;
   font-family:var(--font-mono);
   font-size:var(--code-size);
@@ -460,6 +446,9 @@ body.is-resizing iframe, body.is-resizing textarea{ pointer-events:none; }
   overflow-wrap:normal;
 }
 .highlight-layer{
+  position:absolute;
+  inset:0;
+  padding:var(--code-pad-y) 0;
   z-index:1;
   overflow:hidden;
   pointer-events:none;
@@ -468,7 +457,46 @@ body.is-resizing iframe, body.is-resizing textarea{ pointer-events:none; }
   scrollbar-width:none;
 }
 .highlight-layer::-webkit-scrollbar{ display:none; }
+.code-line{
+  display:flex;
+  width:max-content;
+  min-width:100%;
+  height:calc(var(--code-size) * var(--code-leading));
+  line-height:calc(var(--code-size) * var(--code-leading));
+  white-space:pre;
+}
+.code-line .ln{
+  flex:0 0 50px;
+  width:50px;
+  height:100%;
+  padding-right:9px;
+  text-align:right;
+  color:var(--faint);
+  font-size:11px;
+  line-height:inherit;
+  font-variant-numeric:tabular-nums;
+  background:var(--bg-editor);
+  z-index:1;
+  user-select:none;
+  opacity:.75;
+  transition:color .1s ease, opacity .1s ease;
+}
+.code-line .ln.active{ color:var(--accent); opacity:1; font-weight:600; }
+.code-line .code-text{
+  flex:0 0 auto;
+  display:block;
+  padding:0 var(--code-pad-x);
+  color:inherit;
+  white-space:pre;
+  transform:translateX(var(--editor-code-x, 0px));
+}
 #source{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50px;
+  right:0;
+  padding:var(--code-pad-y) var(--code-pad-x);
   z-index:2;
   resize:none;
   outline:none;
@@ -1672,10 +1700,9 @@ body.is-resizing iframe, body.is-resizing textarea{ pointer-events:none; }
       </div>
 
       <div class="editor-shell" id="editorShell">
-        <div class="line-gutter" id="lineGutter" aria-hidden="true"><div id="lineNumbers"></div></div>
         <div class="editor-body" id="editorBody">
           <div class="current-line" id="currentLine" aria-hidden="true"></div>
-          <pre class="highlight-layer" id="highlightLayer" aria-hidden="true"></pre>
+          <div class="highlight-layer" id="highlightLayer" aria-hidden="true"></div>
           <textarea id="source" spellcheck="false" wrap="off" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="LaTeX 源代码"></textarea>
         </div>
       </div>

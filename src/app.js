@@ -20,8 +20,6 @@
     splitter: $('#splitter'),
     source: $('#source'),
     highlight: $('#highlightLayer'),
-    lineGutter: $('#lineGutter'),
-    lineNumbers: $('#lineNumbers'),
     editorShell: $('#editorShell'),
     editorBody: $('#editorBody'),
     currentLine: $('#currentLine'),
@@ -619,35 +617,21 @@
   }
 
   function highlightSource(src) {
-    const lines = src.split('\n');
-    let html = lines.map(highlightLine).join('\n');
-    if (src.endsWith('\n')) html += '\u200b';
-    return html;
-  }
-
-  function refreshLineNumbers(count) {
-    if (count === state.lineCount && state.lineEls.length === count) return;
-    state.lineCount = count;
-    const fragment = document.createDocumentFragment();
-    state.lineEls = new Array(count);
-    for (let i = 0; i < count; i++) {
-      const span = document.createElement('span');
-      span.className = 'ln';
-      span.textContent = String(i + 1);
-      fragment.appendChild(span);
-      state.lineEls[i] = span;
-    }
-    state.activeLine = 0;
-    els.lineNumbers.replaceChildren(fragment);
+    return src.split('\n').map((line, index) => (
+      `<div class="code-line"><span class="ln" data-line="${index + 1}">${index + 1}</span>` +
+      `<span class="code-text">${highlightLine(line)}</span></div>`
+    )).join('');
   }
 
   function refreshEditor() {
     state.refreshFrame = 0;
     const src = els.source.value;
     els.highlight.innerHTML = highlightSource(src);
-    const count = src.split('\n').length;
-    refreshLineNumbers(count);
+    state.lineEls = Array.from(els.highlight.querySelectorAll('.ln'));
+    state.lineCount = state.lineEls.length;
+    state.activeLine = 0;
     els.charCount.textContent = Array.from(src).length.toLocaleString('zh-CN') + ' 字符';
+    syncScrollbarMetrics();
     syncEditorScroll();
     updateCaretUI();
   }
@@ -661,9 +645,14 @@
     const top = els.source.scrollTop;
     const left = els.source.scrollLeft;
     els.highlight.scrollTop = top;
-    els.highlight.scrollLeft = left;
-    els.lineNumbers.style.transform = `translateY(${-top}px)`;
+    els.highlight.scrollLeft = 0;
+    els.highlight.style.setProperty('--editor-code-x', `${-left}px`);
     updateCurrentLine();
+  }
+
+  function syncScrollbarMetrics() {
+    const scrollbarHeight = Math.max(0, els.source.offsetHeight - els.source.clientHeight);
+    els.highlight.style.paddingBottom = `calc(var(--code-pad-y) + ${scrollbarHeight}px)`;
   }
 
   function currentLineNumber() {
@@ -3684,6 +3673,7 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           state.lineHeight = getLineHeight();
+          syncScrollbarMetrics();
           if (state.fit) fitPreview(false, state.fitMode);
           updateCurrentLine();
         }, 70);
@@ -3693,6 +3683,7 @@
     }
     window.addEventListener('resize', () => {
       state.lineHeight = getLineHeight();
+      syncScrollbarMetrics();
       if (state.fit) fitPreview(false, state.fitMode);
       updateCurrentLine();
     });
