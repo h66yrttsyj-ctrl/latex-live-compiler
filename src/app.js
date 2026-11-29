@@ -1002,6 +1002,16 @@
     updatePageNav();
   }
 
+  function restorePreviewViewport(scrollTop, scrollLeft, pageCount) {
+    const maxTop = Math.max(0, els.pagesScroll.scrollHeight - els.pagesScroll.clientHeight);
+    const maxLeft = Math.max(0, els.pagesScroll.scrollWidth - els.pagesScroll.clientWidth);
+    els.pagesScroll.scrollTop = clamp(scrollTop, 0, maxTop);
+    els.pagesScroll.scrollLeft = clamp(scrollLeft, 0, maxLeft);
+    state.pageCountValue = pageCount;
+    state.currentPage = pageCount ? currentPageFromScroll() : 1;
+    updatePageNav(pageCount);
+  }
+
   function commitPageInput() {
     const total = els.pages.children.length;
     if (!total) {
@@ -3422,7 +3432,6 @@
     clearTimeout(state.compileTimer);
     const token = ++state.compileToken;
     const snapshot = els.source.value;
-    const restorePage = state.currentPage || 1;
     if (!snapshot.trim()) {
       setCompileState('idle');
       els.pages.innerHTML = '';
@@ -3443,16 +3452,15 @@
       try {
         const result = compileLatex(snapshot);
         if (token !== state.compileToken) return;
+        const restoreScrollTop = els.pagesScroll.scrollTop;
+        const restoreScrollLeft = els.pagesScroll.scrollLeft;
         state.lastResult = result;
         applyPageStyles(result.meta);
         const count = paginate(result.html, result.meta);
         const ms = Math.max(1, Math.round(performance.now() - started));
         els.pageCount.textContent = count + ' 页';
         els.compileTime.textContent = ms + ' ms';
-        state.pageCountValue = count;
-        state.currentPage = clamp(restorePage, 1, Math.max(1, count));
-        updatePageNav(count);
-        requestAnimationFrame(() => scrollToPage(state.currentPage, 'auto'));
+        restorePreviewViewport(restoreScrollTop, restoreScrollLeft, count);
         const issues = result.warnings.slice();
         updateLogPanel(issues);
         setCompileState('success', { warnings: issues.length });
