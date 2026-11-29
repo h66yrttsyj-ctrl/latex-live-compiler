@@ -1,0 +1,254 @@
+<script type="text/plain" id="tpl-article">% ============================================================
+%  TeXFlow · LaTeX 实时编译器
+%  左侧输入代码，右侧即时排版
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\title{从公式到版面：\\LaTeX 的优雅排版}
+\author{林知远 \quad 数学与计算科学学院}
+\date{\today}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\begin{abstract}
+本文演示一个在浏览器中运行的 LaTeX 实时排版环境。左侧输入源代码，右侧立即呈现接近打印效果的版面；公式由数学排版引擎渲染，页面按照 A4 纸张自动分页。无需安装 TeX 发行版，也无需连接网络。
+\end{abstract}
+
+\section{引言}
+
+排版是一门关于秩序的艺术。LaTeX 将内容与样式分离，让作者专注于文字与结构。行内公式如 $e^{i\pi}+1=0$，或更一般的范数 $\norm{x}_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$，都可以自然地嵌入段落。
+
+\begin{equation}
+  \label{eq:euler}
+  e^{i\theta} = \cos\theta + i\sin\theta .
+\end{equation}
+
+当 $\theta=\pi$ 时，式~\eqref{eq:euler} 给出著名的欧拉恒等式。这里的引用、章节编号与目录，都会随着源代码的变化即时更新。
+
+\subsection{设计目标}
+
+这个编辑器关注三件事：
+
+\begin{itemize}
+  \item \textbf{即时反馈}——停止输入约 0.3 秒后自动编译；
+  \item \textbf{排版质感}——A4 纸张、行距、首行缩进与数学公式；
+  \item \textbf{轻量便携}——一个 HTML 文件，无需安装任何软件。
+\end{itemize}
+
+\section{一个简单的表格}
+
+表~\ref{tab:demo} 对比了几种常见的排版方式。
+
+\begin{table}[htbp]
+  \centering
+  \caption{排版方式对比}
+  \label{tab:demo}
+  \begin{tabular}{lccc}
+    \toprule
+    方式 & 学习成本 & 排版精度 & 实时性 \\
+    \midrule
+    手写 HTML & 中 & 低 & 高 \\
+    字处理软件 & 低 & 中 & 高 \\
+    \LaTeX & 高 & 高 & 取决于引擎 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{quote}
+  “排版是将思想放入空间的艺术。”——一个并不存在的排版家
+\end{quote}
+
+\section{结语}
+
+右侧的每一页都由浏览器即时生成。你可以修改任意文字、公式或表格，版面会随之更新。按下 \texttt{Ctrl + Enter} 可立即编译，使用右上角的按钮导出 PDF。
+
+\newpage
+\appendix
+\section{符号说明}
+
+\begin{description}
+  \item[$\R$] 实数集合。
+  \item[$\norm{\cdot}$] 向量的欧几里得范数。
+\end{description}
+
+\end{document}
+</script>
+
+<script type="text/plain" id="tpl-math">% ============================================================
+%  数学笔记模板
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.3cm}
+
+\title{线性代数复习笔记}
+\author{课程笔记 \quad 第 3 章}
+\date{2026 年 11 月}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bm}[1]{\boldsymbol{#1}}
+\newcommand{\dd}{\mathrm{d}}
+
+\newtheorem{definition}{定义}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+
+\begin{document}
+
+\maketitle
+
+\section{特征值与特征向量}
+
+\begin{definition}
+设 $A\in\R^{n\times n}$。若存在非零向量 $\bm{x}\in\R^n$ 与标量 $\lambda$，使得
+\begin{equation}
+  \label{eq:eigen}
+  A\bm{x}=\lambda\bm{x},
+\end{equation}
+则称 $\lambda$ 为 $A$ 的\textbf{特征值}，$\bm{x}$ 为对应的\textbf{特征向量}。
+\end{definition}
+
+式~\eqref{eq:eigen} 可以改写为 $(A-\lambda I)\bm{x}=\bm{0}$。因为 $\bm{x}\neq\bm{0}$，所以特征值恰好是特征多项式
+\[
+  p_A(\lambda)=\det(A-\lambda I)
+\]
+的根。
+
+\subsection{一个具体的例子}
+
+取
+\[
+  A=\begin{pmatrix}
+    2 & 1 \\
+    1 & 2
+  \end{pmatrix},
+\]
+则
+\begin{align}
+  \det(A-\lambda I)
+  &=\begin{vmatrix}
+      2-\lambda & 1 \\
+      1 & 2-\lambda
+    \end{vmatrix} \\
+  &=(2-\lambda)^2-1 \\
+  &=(\lambda-1)(\lambda-3).
+\end{align}
+
+因此特征值为 $\lambda_1=1$ 与 $\lambda_2=3$。对应的特征向量可以分别取为
+\[
+  \bm{v}_1=\begin{pmatrix}1\\-1\end{pmatrix},
+  \qquad
+  \bm{v}_2=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+
+\begin{theorem}[谱定理]
+实对称矩阵一定可以正交对角化：存在正交矩阵 $Q$ 与对角矩阵 $\Lambda$，使得
+\[
+  A=Q\Lambda Q^{\mathsf{T}}.
+\]
+\end{theorem}
+
+\begin{proof}
+对矩阵的维数作归纳。取 $A$ 的一个单位特征向量 $q_1$，将其扩充为 $\R^n$ 的标准正交基，再考察 $A$ 在该基下的分块矩阵即可。
+\end{proof}
+
+\section{常用公式速查}
+
+\begin{description}
+  \item[二次型] $Q(\bm{x})=\bm{x}^{\mathsf{T}}A\bm{x}$，其中 $A=A^{\mathsf{T}}$。
+  \item[迹] $\operatorname{tr}(A)=\sum_{i=1}^{n}a_{ii}$。
+  \item[行列式] $\det(AB)=\det(A)\det(B)$。
+\end{description}
+
+分段函数也是常见的排版对象：
+\[
+  f(x)=
+  \begin{cases}
+    x^2, & x\ge 0,\\
+    -x,  & x<0.
+  \end{cases}
+\]
+
+\section{小结}
+
+\begin{itemize}
+  \item 特征值由特征多项式给出；
+  \item 实对称矩阵拥有完整的正交特征基；
+  \item 排版数学时，\texttt{align} 环境适合多行推导。
+\end{itemize}
+
+\end{document}
+</script>
+
+<script type="text/plain" id="tpl-letter">% ============================================================
+%  简约信件模板
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+
+\begin{document}
+
+\begin{flushright}
+  2026 年 11 月 8 日
+\end{flushright}
+
+\vspace{1.2em}
+
+\noindent 尊敬的编辑部：
+
+\vspace{0.4em}
+
+您好！感谢您在百忙之中阅读这封信。
+
+我们希望在贵刊发表一篇关于“浏览器内 LaTeX 排版”的短文。文章讨论如何将源码解析、数学公式渲染与分页算法组合成一个轻量的实时编辑器。
+
+\vspace{0.4em}
+
+随信附上稿件全文。若您有任何修改建议，欢迎随时与我联系。
+
+\vspace{1.2em}
+
+\begin{flushright}
+  林知远\\
+  数学与计算科学学院\\
+  \texttt{lin@example.edu}
+\end{flushright}
+
+\end{document}
+</script>
+
+<script type="text/plain" id="tpl-blank">\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\title{未命名文档}
+\author{你的名字}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+在此开始写作。
+
+\end{document}
+</script>
